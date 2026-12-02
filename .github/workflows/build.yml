@@ -7,8 +7,10 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-      - name: Install toolchain
-        uses: numworks/setup-arm-toolchain@latest
+      - name: Create icon
+        run: |
+          mkdir -p src
+          echo "iVBORw0KGgoAAAANSUhEUgAAADcAAAA4CAIAAADW7/fEAAADgElEQVR4Xu2YXUgUURTHz+zs7LjOppu7FlakmUWREEKSaBgmZmTUPpWQYArRg4pGlpFCZE9R6RJWVA++FIZKZp8PUiRUhAqZFYJYSSSiLvm1X+Ps7sR013FTdz5g0nmYHwt72b33zn/+59w7cw/G3gf1o1O/RABNpYJoEVcOzUvl0LxUDn24qe50GmvaqNB/jQY2wRLITabLsj1RESzAfJ/0JKa9dIrvfPkpdeOVEQAO7aQbi2YYP+yvM38Z5q5lS6HvFc7wPZu7yZIHqwCAJNjXlZNb1/qX1CMj4p5ZrH8Et3dE5taZp72YdKcIHG4VOA04N+LxR/J5nwGNHZ/R1bSZULs6zx1OoqRnT3oSM253jNQ52kqmKJKzcHAMv9vJWSWd7XG+qoMu1P9si2nCzd3kuVYKNdISmVN7PQKzSfVSr4M9WxhbCo3m6voRNlXCUbrPk5rgQxZWPzI96SWffSIBINLANhx36gRjI1UlguWs5MBkBDyIDoObBTNGAzdFSw9Z3hSM9aUjrnjL0unII9USXwA+fCPae7m7BwDkCs/7QSK2wiqaAJus/ouHXedbOX1OmrvRrG3MiQyv6EBxlYsVJMb6T2YKpZEAxRnel31k5wABAFERrD1/fr0LIK6SJ4Jg4y2BA8mzZdnuaONc7P8SbidaDIZBzo5ZpDJ5g2+dOSBqJIAElQsUrAjyVs9KoalUDkw7QyqGlpfKoXmpHJqXyqF5qRyal8qheSkZ0TOTWryMrbAKaFWLSkQ4oepSiYQu1iryFiyaMf+PcbuDn1x1XvKEmirjPL7MhHqpinPP4rwKlSiparDMLNCHUFdeLilRqpf9I3jmldW8qfX5zoI08UKZLMLpQ8hYPadz3Bfy3LKuLRFhifJUSuHdIGFriEY9zZHsxhj/wChuNbGNxdN6HWRdNQNADBU4lkrX2oIFbCnIyMv6jki0h/UM6V00htr8p7I5WNsFgKIM74vyqUk3FmVku2omHE6s8W1E8nrfuN0xVu+otbluvzH2DMkIo4yuCyIuEKaMJGbzGq4IvTuRiYsOUCQ77cW+DuvLmkwDozjNcFXgn7/xXf8WlAWQoTIUF40lVFlCfylM91476gxuHHMRQjV9luW+HnaTn3/pO85Mdn0nqtsov6TyqvzVEwpFsqIpvwBbCv28j8y5zqWmXFTx7BFFxupZQTSVyvEHq8go0i+QyH4AAAAASUVORK5CYII=" | base64 -d > src/icon.png
       - name: Run make build
         run: make build
       - name: Upload app
