@@ -75,6 +75,7 @@ static void fmt(double x,char *s){
   cat(s,t);
 }
 static char *num(char *p,double x){char b[24];b[0]=0;fmt(x,b);return cat(p,b);}
+static char *inum(char *p,int x){char b[12];int i=11;b[i]=0;if(x<0){*p++='-';x=-x;}do{b[--i]='0'+x%10;x/=10;}while(x&&i>0);return cat(p,b+i);}
 static double parse(const char *s){
   double v=0,sg=1,f=0.1;int ex=0,es=1;bool dec=false;
   if(*s=='-'){sg=-1;s++;}
@@ -88,7 +89,7 @@ static double parse(const char *s){
   return sg*v;
 }
 
-/* ================= écran ================= */
+/* ================= ecran ================= */
 static void rect(int x,int y,int w,int h,uint16_t c){eadk_display_push_rect_uniform((eadk_rect_t){x,y,w,h},c);}
 static void txt(const char *s,int x,int y,bool big,uint16_t fg,uint16_t bg){eadk_display_draw_string(s,(eadk_point_t){x,y},big,fg,bg);}
 static void header(const char *t){
@@ -97,7 +98,7 @@ static void header(const char *t){
   txt(t,8,4,true,C_BG,C_HEAD);
 }
 static void footer(const char *h){rect(0,224,320,16,C_SOFT);txt(h,5,225,false,C_GREY,C_SOFT);}
-/* écrit un texte sur plusieurs lignes (coupure aux espaces) */
+/* ecrit un texte sur plusieurs lignes (coupure aux espaces) */
 static int wrap(const char *s,int x,int y,int maxc,uint16_t fg,uint16_t bg){
   char line[64];
   while(*s){
@@ -132,7 +133,7 @@ static int getkey(void){
 }
 
 /* ================= page de texte (cours / aide) =================
-   '#' titre de section, '>' formule encadrée, sinon texte normal */
+   '#' titre de section, '>' formule encadree, sinon texte normal */
 static int count(const char *const *L){int n=0;while(L[n])n++;return n;}
 static int page(const char *title,const char *const *L,const char *foot){
   int n=count(L),top=0,per=12;
@@ -178,7 +179,7 @@ static int menu(const char *title,const char *const *items,const char *const *su
       txt(items[i],44,subs?y+1:y+4,true,fg,bg);
       if(subs)txt(subs[i],44,y+19,false,s?C_BG:C_GREY,bg);
     }
-    if(n>per){char m[16],*p=m;p=num(p,top+1);p=cat(p,"-");p=num(p,top+per<n?top+per:n);p=cat(p,"/");num(p,n);txt(m,262,6,false,C_BG,C_HEAD);}
+    if(n>per){char m[16],*p=m;p=inum(p,top+1);p=cat(p,"-");p=inum(p,top+per<n?top+per:n);p=cat(p,"/");inum(p,n);txt(m,262,6,false,C_BG,C_HEAD);}
     footer(foot);
     int k=getkey();
     if(k==K_UP)sel=(sel+n-1)%n;
@@ -247,13 +248,13 @@ static void f_vchrono(const double *v,Out *o){
   double d=v[0]*v[1]/100,t=2*v[2]/1000,s=d/t;char *p;
   p=cat(R(o),"v = ");p=num(p,s);cat(p," m/s");
   p=cat(R(o),"v = ");p=num(p,d);p=cat(p," m / ");p=num(p,t);cat(p," s");
-  if(v[3]>0){p=cat(R(o),"Flèche : ");p=num(p,s);p=cat(p," / ");p=num(p,v[3]);p=cat(p," = ");p=num(p,s/v[3]);cat(p," cm");}
+  if(v[3]>0){p=cat(R(o),"Fleche : ");p=num(p,s);p=cat(p," / ");p=num(p,v[3]);p=cat(p," = ");p=num(p,s/v[3]);cat(p," cm");}
 }
 static void f_achrono(const double *v,Out *o){
   double t=2*v[1]/1000,a=v[0]/t;char *p;
   p=cat(R(o),"a = ");p=num(p,a);cat(p," m/s2");
   p=cat(R(o),"a = ");p=num(p,v[0]);p=cat(p," / ");p=num(p,t);cat(p," (dv / 2dt)");
-  if(v[2]>0){p=cat(R(o),"Flèche : ");p=num(p,a/v[2]);cat(p," cm, placée en Gi");}
+  if(v[2]>0){p=cat(R(o),"Fleche : ");p=num(p,a/v[2]);cat(p," cm, placee en Gi");}
 }
 static void f_eq2d(const double *v,Out *o){
   double t=v[6],x=v[0]*t*t+v[1]*t+v[2],y=v[3]*t*t+v[4]*t+v[5];
@@ -269,20 +270,20 @@ static void f_eq1d(const double *v,Out *o){
   p=cat(R(o),"x = ");p=num(p,v[0]*t*t*t+v[1]*t*t+v[2]*t+v[3]);p=cat(p," m    a = ");p=num(p,6*v[0]*t+2*v[1]);cat(p," m/s2");
   p=cat(R(o),"v(t) = ");p=num(p,3*v[0]);p=cat(p,"t^2 + ");p=num(p,2*v[1]);p=cat(p,"t + ");num(p,v[2]);
   p=cat(R(o),"a(t) = ");p=num(p,6*v[0]);p=cat(p,"t + ");num(p,2*v[1]);
-  cat(R(o),v[0]!=0?"a varie : PAS unif. accéléré":"a constante : mouvement unif. varié");
+  cat(R(o),v[0]!=0?"a varie : PAS unif. accelere":"a constante : mouvement unif. varie");
 }
 static void f_poids(const double *v,Out *o){
   double P=v[0]*v[1];char *p;
   p=cat(R(o),"P = ");p=num(p,P);cat(p," N");
   p=cat(R(o),"P = m x g = ");p=num(p,v[0]);p=cat(p," x ");num(p,v[1]);
-  if(v[2]>0){p=cat(R(o),"Flèche : ");p=num(p,P);p=cat(p," / ");p=num(p,v[2]);p=cat(p," = ");p=num(p,P/v[2]);cat(p," cm");}
-  cat(R(o),"Vertical, vers le bas, appliqué en G");
+  if(v[2]>0){p=cat(R(o),"Fleche : ");p=num(p,P);p=cat(p," / ");p=num(p,v[2]);p=cat(p," = ");p=num(p,P/v[2]);cat(p," cm");}
+  cat(R(o),"Vertical, vers le bas, applique en G");
 }
 static void f_masse(const double *v,Out *o){char *p=cat(R(o),"m = ");p=num(p,v[0]/v[1]);cat(p," kg");p=cat(R(o),"m = P / g = ");p=num(p,v[0]);p=cat(p," / ");num(p,v[1]);}
 static void f_pfd(const double *v,Out *o){
   char *p=cat(R(o),"a = ");p=num(p,v[0]/v[1]);cat(p," m/s2");
   p=cat(R(o),"a = SF / m = ");p=num(p,v[0]);p=cat(p," / ");num(p,v[1]);
-  cat(R(o),"a a la même direction et le même sens que SF");}
+  cat(R(o),"a a la meme direction et le meme sens que SF");}
 static void f_sf(const double *v,Out *o){
   char *p=cat(R(o),"SF = ");p=num(p,v[0]*v[1]);cat(p," N");
   p=cat(R(o),"SF = m x a = ");p=num(p,v[0]);p=cat(p," x ");num(p,v[1]);}
@@ -297,14 +298,14 @@ static void f_frein(const double *v,Out *o){
   double a=v[0]/v[1];char *p;
   p=cat(R(o),"a = ");p=num(p,a);cat(p," m/s2");
   p=cat(R(o),"a = f / m = ");p=num(p,v[0]);p=cat(p," / ");num(p,v[1]);
-  if(v[2]>0){p=cat(R(o),"Flèche : ");p=num(p,a/v[2]);cat(p," cm");}
-  cat(R(o),"a opposé au mouvement : ralenti");}
+  if(v[2]>0){p=cat(R(o),"Fleche : ");p=num(p,a/v[2]);cat(p," cm");}
+  cat(R(o),"a oppose au mouvement : ralenti");}
 static void f_plan(const double *v,Out *o){
   double a=v[1]*DEG,T=v[0]*rsin(a),Rr=v[0]*rcos(a);char *p;
   p=cat(R(o),"T = ");p=num(p,T);p=cat(p," N  R = ");p=num(p,Rr);cat(p," N");
   p=cat(R(o),"T = P.sin(a) = ");p=num(p,v[0]);p=cat(p," x sin(");p=num(p,v[1]);cat(p,")");
   p=cat(R(o),"R = P.cos(a) = ");p=num(p,v[0]);p=cat(p," x cos(");p=num(p,v[1]);cat(p,")");
-  p=cat(R(o),"Vérif : T = R.tan(a) = ");num(p,Rr*rsin(a)/rcos(a));}
+  p=cat(R(o),"Verif : T = R.tan(a) = ");num(p,Rr*rsin(a)/rcos(a));}
 static void f_comp(const double *v,Out *o){
   double a=v[1]*DEG;char *p;
   p=cat(R(o),"Fx=");p=num(p,v[0]*rcos(a));p=cat(p," Fy=");num(p,v[0]*rsin(a));
@@ -324,16 +325,16 @@ static void f_w(const double *v,Out *o){
   double w=v[0]*v[1]*rcos(v[2]*DEG);char *p;
   p=cat(R(o),"W = ");p=num(p,w);cat(p," J");
   p=cat(R(o),"W = ");p=num(p,v[0]);p=cat(p," x ");p=num(p,v[1]);p=cat(p," x cos(");p=num(p,v[2]);cat(p,")");
-  cat(R(o),w>1e-9?"Travail MOTEUR (0 <= a < 90)":(w<-1e-9?"Travail RÉSISTANT (90 < a <= 180)":"Travail NUL (a = 90)"));}
+  cat(R(o),w>1e-9?"Travail MOTEUR (0 <= a < 90)":(w<-1e-9?"Travail RESISTANT (90 < a <= 180)":"Travail NUL (a = 90)"));}
 static void f_wp(const double *v,Out *o){
   double w=v[0]*G*(v[1]-v[2]);char *p;
   p=cat(R(o),"W(P) = ");p=num(p,w);cat(p," J");
   p=cat(R(o),"W(P) = m.g.(zA-zB) = ");p=num(p,v[0]);p=cat(p," x 9.81 x ");num(p,v[1]-v[2]);
-  cat(R(o),w>0?"Descente : travail moteur":(w<0?"Montée : travail résistant":"Même hauteur : travail nul"));}
+  cat(R(o),w>0?"Descente : travail moteur":(w<0?"Montee : travail resistant":"Meme hauteur : travail nul"));}
 static void f_wf(const double *v,Out *o){
   char *p=cat(R(o),"W(f) = ");p=num(p,-v[0]*v[1]);cat(p," J");
   p=cat(R(o),"W(f) = -f x AB = -");p=num(p,v[0]);p=cat(p," x ");num(p,v[1]);
-  cat(R(o),"Toujours résistant (cos 180 = -1)");}
+  cat(R(o),"Toujours resistant (cos 180 = -1)");}
 static void f_ec(const double *v,Out *o){
   double s=v[2]>0?v[2]/3.6:v[1];char *p;
   p=cat(R(o),"Ec = ");p=num(p,0.5*v[0]*s*s);cat(p," J");
@@ -358,7 +359,7 @@ static void f_tecf(const double *v,Out *o){
   cat(R(o),"donc f = -dEc / AB");}
 static void f_tecv(const double *v,Out *o){
   double e=0.5*v[0]*v[1]*v[1]+v[2];char *p;
-  if(e<0){cat(R(o),"Arrêt avant B");p=cat(R(o),"EcB = EcA + SW < 0");return;}
+  if(e<0){cat(R(o),"Arret avant B");p=cat(R(o),"EcB = EcA + SW < 0");return;}
   double s=rsqrt(2*e/v[0]);
   p=cat(R(o),"vB = ");p=num(p,s);p=cat(p," m/s");
   p=cat(R(o),"vB = ");p=num(p,s*3.6);cat(p," km/h");
@@ -398,147 +399,147 @@ static void f_drag(const double *v,Out *o){
 /* ---------- explications de chaque calcul ---------- */
 #define H(...) ((const char *const[]){__VA_ARGS__,0})
 static const Calc CINE[]={
- {"Vitesse (chrono)","vi = G(i-1)G(i+1) / (2 x dt)",4,{"G(i-1)G(i+1) en cm","Échelle (1 = réel)","dt en ms","Flèche : 1 cm = ? m/s"},{"3.7","1","20","0.3"},f_vchrono,
-  H("#À quoi ça sert ?","Trouver la vitesse au point Gi d'une","chronophotographie (points tous les dt).",
-    "#Méthode en 4 étapes","1. Mesure la distance entre le point","   AVANT Gi et le point APRÈS Gi.","2. Convertis en mètres : cm / 100.",
+ {"Vitesse (chrono)","vi = G(i-1)G(i+1) / (2 x dt)",4,{"G(i-1)G(i+1) en cm","Echelle (1 = reel)","dt en ms","Fleche : 1 cm = ? m/s"},{"3.7","1","20","0.3"},f_vchrono,
+  H("#A quoi ca sert ?","Trouver la vitesse au point Gi d'une","chronophotographie (points tous les dt).",
+    "#Methode en 4 etapes","1. Mesure la distance entre le point","   AVANT Gi et le point APRES Gi.","2. Convertis en metres : cm / 100.",
     "3. Convertis dt en secondes : ms / 1000.","4. Divise par 2 x dt.",">vi = G(i-1)G(i+1) / (2 x dt)",
-    "#Pourquoi 2 x dt ?","Entre le point avant et le point après,","il s'écoule DEUX intervalles de temps.",
-    "#Caractéristiques du vecteur v","- origine : le point Gi","- direction : tangente à la trajectoire","- sens : celui du mouvement","- longueur : v / échelle",
-    "#Exemple (ta feuille, point G2)","G1G3 = 3,7 cm et dt = 20 ms",">v2 = 0,037 / 0,040 = 0,92 m/s",">flèche : 0,92 / 0,3 = 3,1 cm")},
- {"Accélération (chrono)","ai = (v(i+1) - v(i-1)) / (2 x dt)",3,{"dv mesuré en m/s","dt en ms","Flèche : 1 cm = ? m/s2"},{"0.02","20","0.1"},f_achrono,
-  H("#À quoi ça sert ?","Trouver l'accélération au point Gi","d'une chronophotographie.",
-    "#Méthode","1. Trace v(i+1) et v(i-1) (déjà donnés","   ou calculés avec la vitesse).","2. Construis dv = v(i+1) - v(i-1) :",
-    "   depuis un même point, trace v(i+1),","   puis ajoute -v(i-1) (même longueur,","   sens inverse) au bout de la flèche.",
-    "3. Mesure dv en cm, convertis-le en m/s","   avec l'échelle des vitesses.","4. Divise par 2 x dt (en secondes).",
+    "#Pourquoi 2 x dt ?","Entre le point avant et le point apres,","il s'ecoule DEUX intervalles de temps.",
+    "#Caracteristiques du vecteur v","- origine : le point Gi","- direction : tangente a la trajectoire","- sens : celui du mouvement","- longueur : v / echelle",
+    "#Exemple (ta feuille, point G2)","G1G3 = 3,7 cm et dt = 20 ms",">v2 = 0,037 / 0,040 = 0,92 m/s",">fleche : 0,92 / 0,3 = 3,1 cm")},
+ {"Acceleration (chrono)","ai = (v(i+1) - v(i-1)) / (2 x dt)",3,{"dv mesure en m/s","dt en ms","Fleche : 1 cm = ? m/s2"},{"0.02","20","0.1"},f_achrono,
+  H("#A quoi ca sert ?","Trouver l'acceleration au point Gi","d'une chronophotographie.",
+    "#Methode","1. Trace v(i+1) et v(i-1) (deja donnes","   ou calcules avec la vitesse).","2. Construis dv = v(i+1) - v(i-1) :",
+    "   depuis un meme point, trace v(i+1),","   puis ajoute -v(i-1) (meme longueur,","   sens inverse) au bout de la fleche.",
+    "3. Mesure dv en cm, convertis-le en m/s","   avec l'echelle des vitesses.","4. Divise par 2 x dt (en secondes).",
     ">ai = dv / (2 x dt)    en m/s2",
-    "#Le vecteur a","- origine : Gi","- même direction et sens que dv","- longueur : a / échelle",
-    "#Astuce","Si dv est vers l'intérieur de la courbe,","la trajectoire tourne de ce côté.")},
- {"Équations horaires","x=a.t^2+b.t+c   y=d.t^2+e.t+f",7,{"x : a (devant t^2)","x : b (devant t)","x : c","y : d (devant t^2)","y : e (devant t)","y : f","t en s"},{"2","0","5","0","3","2","1"},f_eq2d,
-  H("#Le principe","La vitesse est la DÉRIVÉE de la position.","L'accélération : dérivée de la vitesse.",
+    "#Le vecteur a","- origine : Gi","- meme direction et sens que dv","- longueur : a / echelle",
+    "#Astuce","Si dv est vers l'interieur de la courbe,","la trajectoire tourne de ce cote.")},
+ {"Equations horaires","x=a.t^2+b.t+c   y=d.t^2+e.t+f",7,{"x : a (devant t^2)","x : b (devant t)","x : c","y : d (devant t^2)","y : e (devant t)","y : f","t en s"},{"2","0","5","0","3","2","1"},f_eq2d,
+  H("#Le principe","La vitesse est la DERIVEE de la position.","L'acceleration : derivee de la vitesse.",
     ">vx = dx/dt     ax = dvx/dt",">vy = dy/dt     ay = dvy/dt",
-    "#Dérivées à connaître",">(a.t^2)' = 2a.t   (b.t)' = b   (c)' = 0",
+    "#Derivees a connaitre",">(a.t^2)' = 2a.t   (b.t)' = b   (c)' = 0",
     "#Exemple (ta feuille)","x = 2t^2 + 5   ->  vx = 4t  ->  ax = 4","y = 3t + 2     ->  vy = 3   ->  ay = 0",
-    "À t = 0 : G(5 ; 2), v(0 ; 3)","À t = 1 : G(7 ; 5), v(4 ; 3)",
+    "A t = 0 : G(5 ; 2), v(0 ; 3)","A t = 1 : G(7 ; 5), v(4 ; 3)",
     "#Norme d'un vecteur",">|v| = racine(vx^2 + vy^2)","v(4 ; 3) : |v| = racine(16 + 9) = 5 m/s",
     "#Comment remplir","Mets 0 pour un terme absent.","Ex : y = 3t + 2  ->  d=0, e=3, f=2",
     "#Tracer","Place G(t), puis trace v depuis G","(ex : 1 cm pour 1 m/s).")},
- {"Équation x(t) en t^3","x = a.t^3 + b.t^2 + c.t + d",5,{"a (devant t^3)","b (devant t^2)","c (devant t)","d","t en s"},{"-0.667","10","0","0","5"},f_eq1d,
+ {"Equation x(t) en t^3","x = a.t^3 + b.t^2 + c.t + d",5,{"a (devant t^3)","b (devant t^2)","c (devant t)","d","t en s"},{"-0.667","10","0","0","5"},f_eq1d,
   H("#Quand l'utiliser ?","Quand x(t) contient un t^3, comme","l'exercice de la Formule 1.",
-    "#Dérivées",">(a.t^3)' = 3a.t^2",">v(t) = 3a.t^2 + 2b.t + c",">a(t) = 6a.t + 2b",
+    "#Derivees",">(a.t^3)' = 3a.t^2",">v(t) = 3a.t^2 + 2b.t + c",">a(t) = 6a.t + 2b",
     "#Exemple Formule 1","x = 10t^2 - 0,667t^3","v = 20t - 2,001t^2","a = 20 - 4,002t",
-    "#Uniformément accéléré ?","Il faut que a soit CONSTANTE.","Ici a dépend de t -> NON.",
-    "#Résultats F1","a(0) = 20 m/s2 ;  a(5) = 0 environ","v(5) = 50 m/s = 180 km/h","x(5) = 167 m parcourus")},
+    "#Uniformement accelere ?","Il faut que a soit CONSTANTE.","Ici a depend de t -> NON.",
+    "#Resultats F1","a(0) = 20 m/s2 ;  a(5) = 0 environ","v(5) = 50 m/s = 180 km/h","x(5) = 167 m parcourus")},
 };
 static const Calc FORC[]={
- {"Poids","P = m x g",3,{"m en kg","g en N/kg","Flèche : 1 cm = ? N"},{"91","9.81","300"},f_poids,
-  H("#Le poids P","Force exercée par la Terre sur l'objet.","- point d'application : G",
+ {"Poids","P = m x g",3,{"m en kg","g en N/kg","Fleche : 1 cm = ? N"},{"91","9.81","300"},f_poids,
+  H("#Le poids P","Force exercee par la Terre sur l'objet.","- point d'application : G",
     "- direction : verticale","- sens : vers le bas","- norme : P = m x g (en newtons N)",
     ">P = m x g    avec g = 9,81 N/kg",
-    "#Attention aux unités","m en kg ! 3 tonnes = 3000 kg","Lego Batman : 3 g = 0,003 kg",
-    "#Exemple Adam West","m = 91 kg  ->  P = 91 x 9,81 = 893 N",">flèche : 893 / 300 = 3 cm")},
+    "#Attention aux unites","m en kg ! 3 tonnes = 3000 kg","Lego Batman : 3 g = 0,003 kg",
+    "#Exemple Adam West","m = 91 kg  ->  P = 91 x 9,81 = 893 N",">fleche : 893 / 300 = 3 cm")},
  {"Masse depuis le poids","m = P / g",2,{"P en N","g en N/kg"},{"893","9.81"},f_masse,
   H("#Formule",">m = P / g","On isole m dans P = m x g.","#Exemple","893 N / 9,81 = 91 kg")},
  {"PFD : trouver a","Somme des forces = m x a",2,{"Somme des forces (N)","m en kg"},{"1.5","2"},f_pfd,
-  H("#2e loi de Newton (PFD)",">SF = m x a","SF = somme (résultante) des forces.",
-    "#Méthode","1. Fais le bilan des forces.","2. Additionne-les (vecteurs !) -> SF.","3. a = SF / m.",
-    "#Le vecteur a","Même direction et même sens que SF.","Échelle : longueur = a / échelle.",
-    "#Exercice 4 (forces sur M, m = 2 kg)","a. F1 et F2 opposées : SF = 1 N",">a = 1 / 2 = 0,5 m/s2",
+  H("#2e loi de Newton (PFD)",">SF = m x a","SF = somme (resultante) des forces.",
+    "#Methode","1. Fais le bilan des forces.","2. Additionne-les (vecteurs !) -> SF.","3. a = SF / m.",
+    "#Le vecteur a","Meme direction et meme sens que SF.","Echelle : longueur = a / echelle.",
+    "#Exercice 4 (forces sur M, m = 2 kg)","a. F1 et F2 opposees : SF = 1 N",">a = 1 / 2 = 0,5 m/s2",
     "c. SF = 2,5 N  ->  a = 1,25 m/s2",
-    "#Si SF = 0","Alors a = 0 : repos ou MRU (1ère loi).")},
+    "#Si SF = 0","Alors a = 0 : repos ou MRU (1ere loi).")},
  {"PFD : trouver SF","Somme des forces = m x a",2,{"m en kg","a en m/s2"},{"850","2.5"},f_sf,
-  H("#Formule",">SF = m x a","Sert quand on connaît le mouvement","(donc a) et qu'on cherche les forces.")},
+  H("#Formule",">SF = m x a","Sert quand on connait le mouvement","(donc a) et qu'on cherche les forces.")},
  {"Force motrice (voiture)","Fm - f = m x a",3,{"m en kg","a en m/s2","f frottements en N"},{"850","2.5","250"},f_fm,
-  H("#Bilan des forces (exercice 5)","- P : poids, vertical vers le bas","- R : réaction de la route, vers le haut",
-    "- Fm : force motrice, vers l'avant","- f : frottements, vers l'arrière",
+  H("#Bilan des forces (exercice 5)","- P : poids, vertical vers le bas","- R : reaction de la route, vers le haut",
+    "- Fm : force motrice, vers l'avant","- f : frottements, vers l'arriere",
     "#Vertical","P et R se compensent (P = R).","#Horizontal (PFD)",">Fm - f = m x a",">donc Fm = m x a + f",
     "#Exemple","m = 850 kg, a = 2,5 m/s2, f = 250 N","m.a = 2125 N",">Fm = 2125 + 250 = 2375 N",
-    "#Schéma","a et SF : même sens (vers l'avant).")},
- {"Freinage (péniche)","a = f / m",3,{"f en N","m en kg","Flèche : 1 cm = ? m/s2"},{"1300","300000","0.001"},f_frein,
-  H("#Bilan des forces","- P : poids, vers le bas","- Pi : poussée d'Archimède, vers le haut","- f : frottement, opposé au mouvement",
-    "#Résultante","P et Pi se compensent.","Il ne reste que f :  SF = f",">a = f / m",
+    "#Schema","a et SF : meme sens (vers l'avant).")},
+ {"Freinage (peniche)","a = f / m",3,{"f en N","m en kg","Fleche : 1 cm = ? m/s2"},{"1300","300000","0.001"},f_frein,
+  H("#Bilan des forces","- P : poids, vers le bas","- Pi : poussee d'Archimede, vers le haut","- f : frottement, oppose au mouvement",
+    "#Resultante","P et Pi se compensent.","Il ne reste que f :  SF = f",">a = f / m",
     "#Attention","300 tonnes = 300 000 kg !",
-    "#Exemple","a = 1300 / 300000 = 0,0043 m/s2",">flèche : 0,0043 / 0,001 = 4,3 cm",
-    "a est opposé à v : la péniche ralentit.")},
- {"Plan incliné","T = P.sin(a)    R = P.cos(a)",2,{"P en N","angle a en degrés"},{"893","23"},f_plan,
-  H("#Situation (Batman à 23 degrés)","Batman immobile sur un plan incliné,","sans frottement, corde // à la pente.",
+    "#Exemple","a = 1300 / 300000 = 0,0043 m/s2",">fleche : 0,0043 / 0,001 = 4,3 cm",
+    "a est oppose a v : la peniche ralentit.")},
+ {"Plan incline","T = P.sin(a)    R = P.cos(a)",2,{"P en N","angle a en degres"},{"893","23"},f_plan,
+  H("#Situation (Batman a 23 degres)","Batman immobile sur un plan incline,","sans frottement, corde // a la pente.",
     "#Forces","- P vertical vers le bas","- R perpendiculaire au plan","- T le long de la corde (vers le haut)",
-    "#Immobile -> 1ère loi",">P + R + T = 0 (vecteurs)",
+    "#Immobile -> 1ere loi",">P + R + T = 0 (vecteurs)",
     "#En projetant",">R = P x cos(a)",">T = P x sin(a)",">T = R x tan(a)",
     "#Exemple","P = 893 N, a = 23 deg","R = 822 N et T = 349 N",
-    "#Méthode graphique","Trace P, puis R au bout, puis ferme le","triangle : le 3e côté donne T.",
-    "Le calcul est plus PRÉCIS que le dessin.")},
+    "#Methode graphique","Trace P, puis R au bout, puis ferme le","triangle : le 3e cote donne T.",
+    "Le calcul est plus PRECIS que le dessin.")},
  {"Composantes","Fx = F.cos(a)    Fy = F.sin(a)",2,{"F (norme)","angle avec l'axe x (deg)"},{"1500","20"},f_comp,
   H("#Projeter une force","a = angle entre la force et l'axe x.",">Fx = F x cos(a)",">Fy = F x sin(a)",
-    "#Signes","Vers la gauche : Fx négatif.","Vers le bas : Fy négatif.",
+    "#Signes","Vers la gauche : Fx negatif.","Vers le bas : Fy negatif.",
     "Ex : poids P -> Px = 0, Py = -P",
-    "#Calculatrice","Mode DEGRÉS obligatoire !","(Cette appli travaille en degrés.)")},
+    "#Calculatrice","Mode DEGRES obligatoire !","(Cette appli travaille en degres.)")},
  {"Norme et angle","F = racine(Fx^2 + Fy^2)",2,{"Fx","Fy"},{"3","4"},f_norme,
-  H("#Norme d'un vecteur",">F = racine(Fx^2 + Fy^2)","C'est le théorème de Pythagore.","#Exemple","Fx = 3 et Fy = 4  ->  F = 5")},
- {"Somme de forces","angles mesurés depuis l'axe x",7,{"F1 (N)","angle de F1","F2 (N)","angle de F2","F3 (N, 0 si rien)","angle de F3","m en kg (0 = rien)"},{"1","90","1","-90","1.5","180","2"},f_somme,
+  H("#Norme d'un vecteur",">F = racine(Fx^2 + Fy^2)","C'est le theoreme de Pythagore.","#Exemple","Fx = 3 et Fy = 4  ->  F = 5")},
+ {"Somme de forces","angles mesures depuis l'axe x",7,{"F1 (N)","angle de F1","F2 (N)","angle de F2","F3 (N, 0 si rien)","angle de F3","m en kg (0 = rien)"},{"1","90","1","-90","1.5","180","2"},f_somme,
   H("#Additionner des forces","On additionne les composantes :",">SFx = F1x + F2x + F3x",">SFy = F1y + F2y + F3y",">SF = racine(SFx^2 + SFy^2)",
     "#Angles","0 = vers la droite    90 = vers le haut","180 = vers la gauche  -90 = vers le bas",
     "#Puis le PFD",">a = SF / m",
-    "#Méthode graphique","Mets les flèches bout à bout : la","résultante va du début à la fin.")},
+    "#Methode graphique","Mets les fleches bout a bout : la","resultante va du debut a la fin.")},
 };
 static const Calc ENER[]={
  {"Travail d'une force","W = F x AB x cos(a)",3,{"F en N","AB en m","angle F / AB (deg)"},{"1500","5000","20"},f_w,
-  H("#Formule",">W = F x AB x cos(a)    en joules J","a = angle entre la force et le déplacement.",
-    "#Signe du travail","0 <= a < 90   : W > 0  MOTEUR","a = 90       : W = 0  NUL","90 < a <= 180 : W < 0  RÉSISTANT",
-    "#Moteur ou résistant ?","Moteur : la force aide le mouvement.","Résistant : elle le freine.",
-    "#Attention","AB en mètres : 5 km = 5000 m !",
-    "#Exercice 6 (péniche tirée)","F = 1500 N, AB = 5000 m, a = 20 deg",">W = 1500 x 5000 x cos 20 = 7,05e6 J")},
+  H("#Formule",">W = F x AB x cos(a)    en joules J","a = angle entre la force et le deplacement.",
+    "#Signe du travail","0 <= a < 90   : W > 0  MOTEUR","a = 90       : W = 0  NUL","90 < a <= 180 : W < 0  RESISTANT",
+    "#Moteur ou resistant ?","Moteur : la force aide le mouvement.","Resistant : elle le freine.",
+    "#Attention","AB en metres : 5 km = 5000 m !",
+    "#Exercice 6 (peniche tiree)","F = 1500 N, AB = 5000 m, a = 20 deg",">W = 1500 x 5000 x cos 20 = 7,05e6 J")},
  {"Travail du poids","W(P) = m x g x (zA - zB)",3,{"m en kg","altitude zA en m","altitude zB en m"},{"3000","0","12"},f_wp,
-  H("#Formule",">W(P) = m x g x (zA - zB)","zA = hauteur de départ, zB = d'arrivée.",
-    "Il ne dépend PAS du chemin suivi,","seulement de la différence de hauteur.",
-    "#Signe","Descente (zA > zB) : moteur","Montée (zA < zB) : résistant",
+  H("#Formule",">W(P) = m x g x (zA - zB)","zA = hauteur de depart, zB = d'arrivee.",
+    "Il ne depend PAS du chemin suivi,","seulement de la difference de hauteur.",
+    "#Signe","Descente (zA > zB) : moteur","Montee (zA < zB) : resistant",
     "Horizontal : nul (cos 90 = 0)",
-    "#Exemple grue","3 t monté de 12 m :","W(P) = 3000 x 9,81 x (-12) = -353 kJ")},
+    "#Exemple grue","3 t monte de 12 m :","W(P) = 3000 x 9,81 x (-12) = -353 kJ")},
  {"Travail des frottements","W(f) = -f x AB",2,{"f en N","AB en m"},{"8.6","5"},f_wf,
-  H("#Formule",">W(f) = f x AB x cos(180) = -f x AB","Les frottements sont opposés au","mouvement : a = 180 et cos = -1.","Ce travail est TOUJOURS résistant.",
-    "#Piège","Ne pas écrire W(f) = 0 !","(cos 180 = -1, pas 0)")},
- {"Énergie cinétique","Ec = 1/2 x m x v^2",3,{"m en kg","v en m/s","ou v en km/h (0 = non)"},{"78","0","32.4"},f_ec,
+  H("#Formule",">W(f) = f x AB x cos(180) = -f x AB","Les frottements sont opposes au","mouvement : a = 180 et cos = -1.","Ce travail est TOUJOURS resistant.",
+    "#Piege","Ne pas ecrire W(f) = 0 !","(cos 180 = -1, pas 0)")},
+ {"Energie cinetique","Ec = 1/2 x m x v^2",3,{"m en kg","v en m/s","ou v en km/h (0 = non)"},{"78","0","32.4"},f_ec,
   H("#Formule",">Ec = 1/2 x m x v^2   en joules J","m en kg, v en m/s.",
     "#Si v est en km/h","Divise par 3,6 pour avoir des m/s.","(Dans cette appli, remplis le 3e champ.)",
-    "#À retenir","v double -> Ec x 4 (v au carré).",
-    "#Exercice 9 (Mbappé)","m = 78 kg, v = 32,4 km/h = 9 m/s",">Ec = 0,5 x 78 x 81 = 3159 J")},
+    "#A retenir","v double -> Ec x 4 (v au carre).",
+    "#Exercice 9 (Mbappe)","m = 78 kg, v = 32,4 km/h = 9 m/s",">Ec = 0,5 x 78 x 81 = 3159 J")},
  {"Vitesse depuis Ec","v = racine(2 x Ec / m)",2,{"Ec en J","m en kg"},{"1450e6","1900000"},f_vec,
   H("#Formule",">v = racine(2 x Ec / m)","On isole v dans Ec = 1/2 m v^2.",
-    "#Unités","Ec en J : 1450 MJ = 1450e6 J","m en kg : 1900 t = 1 900 000 kg",
+    "#Unites","Ec en J : 1450 MJ = 1450e6 J","m en kg : 1900 t = 1 900 000 kg",
     "Tape 1450e6 avec la touche x10^x.",
     "#Exercice 9 (train)",">v = 39,1 m/s = 141 km/h")},
  {"Ep et Em","Ep = m.g.h      Em = Ec + Ep",3,{"m en kg","h en m","v en m/s"},{"5","1","0"},f_ep,
-  H("#Énergie potentielle",">Ep = m x g x h","h = hauteur par rapport à la référence.",
-    "#Énergie mécanique",">Em = Ec + Ep",
+  H("#Energie potentielle",">Ep = m x g x h","h = hauteur par rapport a la reference.",
+    "#Energie mecanique",">Em = Ec + Ep",
     "#Conservation","Sans frottement : Em reste constante.","Avec frottements : Em diminue.")},
  {"TEC : frottement","EcB - EcA = somme des W",4,{"m en kg","vA en km/h","vB en km/h","AB en m"},{"5","25","20","5"},f_tecf,
-  H("#Théorème de l'énergie cinétique",">EcB - EcA = somme des W(A->B)",
-    "#Méthode (chariot, Chap 7)","1. Bilan : P, R, f sur AB horizontal.","2. W(P) = 0 et W(R) = 0 (perpendic.)","3. W(f) = -f x AB",
+  H("#Theoreme de l'energie cinetique",">EcB - EcA = somme des W(A->B)",
+    "#Methode (chariot, Chap 7)","1. Bilan : P, R, f sur AB horizontal.","2. W(P) = 0 et W(R) = 0 (perpendic.)","3. W(f) = -f x AB",
     "4. Calcule vA et vB en m/s (/3,6).","5. dEc = 1/2 m (vB^2 - vA^2)",">-f x AB = dEc  donc  f = -dEc / AB",
     "#Exemple","m = 5 kg, 25 km/h -> 20 km/h, AB = 5 m","dEc = -43,4 J",">f = 43,4 / 5 = 8,7 N",
-    "#Question 1","La vitesse diminue entre A et B à","cause des frottements (W(f) < 0).")},
+    "#Question 1","La vitesse diminue entre A et B a","cause des frottements (W(f) < 0).")},
  {"TEC : vitesse finale","EcB = EcA + somme des W",3,{"m en kg","vA en m/s","somme des W en J"},{"800","0","3528000"},f_tecv,
   H("#Formule",">EcB = EcA + somme des W",">vB = racine(2 x EcB / m)",
-    "#Départ arrêté","vA = 0  donc  EcB = somme des W.",
+    "#Depart arrete","vA = 0  donc  EcB = somme des W.",
     "#Exemple dragster","W = 3 528 000 J, m = 800 kg",">v = 94 m/s = 338 km/h")},
 };
 static const Calc PUIS[]={
  {"Puissance","P = W / dt",2,{"W ou E en J","dt en s"},{"352800","20"},f_pw,
   H("#Formule",">P = W / dt      en watts W","W en joules, dt en secondes.","#Conversions","1 ch = 735 W   1 kW = 1000 W")},
- {"Énergie depuis P","W = P x dt",2,{"P en W","dt en s"},{"882000","4"},f_wpt,
-  H("#Formule",">W = P x dt","Si la puissance est moyenne,","l'énergie fournie vaut P x dt.")},
+ {"Energie depuis P","W = P x dt",2,{"P en W","dt en s"},{"882000","4"},f_wpt,
+  H("#Formule",">W = P x dt","Si la puissance est moyenne,","l'energie fournie vaut P x dt.")},
  {"Puissance P = F.v","P = F x v",2,{"F en N","v en m/s"},{"1000","10"},f_pfv,
   H("#Formule",">P = F x v","Valable si la force est dans le sens","du mouvement et v constante.")},
  {"Conversions","km/h, ch, tonnes, ms",5,{"km/h -> m/s","m/s -> km/h","ch -> W","tonnes -> kg","ms -> s"},{"25","10","1200","3","20"},f_conv,
-  H("#À connaître par coeur",">km/h -> m/s : divise par 3,6",">m/s -> km/h : multiplie par 3,6",">1 ch = 735 W",">1 t = 1000 kg     1 g = 0,001 kg",">1 ms = 0,001 s   1 cm = 0,01 m",">1 MJ = 1e6 J     1 kJ = 1000 J")},
- {"Exo 8 : la grue","v cte -> T = P,  W = T.h,  P = W/dt",3,{"m en tonnes","hauteur h en m","durée dt en s"},{"3","12","20"},f_grue,
-  H("#1) Bilan des forces","- P : poids, vers le bas","- T : traction du câble, vers le haut",
-    "Vitesse constante en ligne droite ->","1ère loi : les forces se compensent.",">T = P = m x g = 29 430 N",
-    "#2) Travail de T","T est dans le sens du déplacement :",">W(T) = T x h = 353 160 J",
+  H("#A connaitre par coeur",">km/h -> m/s : divise par 3,6",">m/s -> km/h : multiplie par 3,6",">1 ch = 735 W",">1 t = 1000 kg     1 g = 0,001 kg",">1 ms = 0,001 s   1 cm = 0,01 m",">1 MJ = 1e6 J     1 kJ = 1000 J")},
+ {"Exo 8 : la grue","v cte -> T = P,  W = T.h,  P = W/dt",3,{"m en tonnes","hauteur h en m","duree dt en s"},{"3","12","20"},f_grue,
+  H("#1) Bilan des forces","- P : poids, vers le bas","- T : traction du cable, vers le haut",
+    "Vitesse constante en ligne droite ->","1ere loi : les forces se compensent.",">T = P = m x g = 29 430 N",
+    "#2) Travail de T","T est dans le sens du deplacement :",">W(T) = T x h = 353 160 J",
     "#3) Puissance moyenne",">P = W / dt = 17 658 W (17,7 kW)")},
- {"Exo 10 : le dragster","W = P.dt -> Ec = W -> v",3,{"Puissance en ch","durée dt en s","masse en kg"},{"1200","4","800"},f_drag,
+ {"Exo 10 : le dragster","W = P.dt -> Ec = W -> v",3,{"Puissance en ch","duree dt en s","masse en kg"},{"1200","4","800"},f_drag,
   H("#1) Convertir",">1200 ch x 735 = 882 000 W",
     "#2) Travail du moteur",">W = P x dt = 882 000 x 4 = 3 528 000 J",
-    "#3) Énergie cinétique","Départ arrêté, sans frottement : TEC",">Ec = W = 3 528 000 J",
+    "#3) Energie cinetique","Depart arrete, sans frottement : TEC",">Ec = W = 3 528 000 J",
     "#4) Vitesse",">v = racine(2 x Ec / m) = 93,9 m/s",">x 3,6 = 338 km/h")},
 };
 
@@ -551,60 +552,60 @@ static void calcmenu(const char *t,const Calc *c,int n){
 /* ================= cours ================= */
 typedef struct{const char *t;const char *const *l;}Page;
 static const Page COURS[]={
- {"Vecteur vitesse",H("#Définition",">v = dOG/dt  (dérivée de la position)",">vx = dx/dt     vy = dy/dt","Unité : m/s",
-   "#Caractéristiques","- origine : le point G","- direction : TANGENTE à la trajectoire","- sens : celui du mouvement",">- norme : v = racine(vx^2 + vy^2)",
-   "#Chronophotographie",">vi = G(i-1)G(i+1) / (2 x dt)","On mesure entre le point d'avant et","le point d'après (2 intervalles).",
-   "#Représenter","Longueur de la flèche = v / échelle.","Ex : 0,92 m/s avec 1 cm = 0,3 m/s","-> 3,1 cm")},
- {"Accélération",H("#Définition",">a = dv/dt  (dérivée de la vitesse)",">ax = dvx/dt    ay = dvy/dt","Unité : m/s2",
+ {"Vecteur vitesse",H("#Definition",">v = dOG/dt  (derivee de la position)",">vx = dx/dt     vy = dy/dt","Unite : m/s",
+   "#Caracteristiques","- origine : le point G","- direction : TANGENTE a la trajectoire","- sens : celui du mouvement",">- norme : v = racine(vx^2 + vy^2)",
+   "#Chronophotographie",">vi = G(i-1)G(i+1) / (2 x dt)","On mesure entre le point d'avant et","le point d'apres (2 intervalles).",
+   "#Representer","Longueur de la fleche = v / echelle.","Ex : 0,92 m/s avec 1 cm = 0,3 m/s","-> 3,1 cm")},
+ {"Acceleration",H("#Definition",">a = dv/dt  (derivee de la vitesse)",">ax = dvx/dt    ay = dvy/dt","Unite : m/s2",
    "#Chronophotographie",">ai = (v(i+1) - v(i-1)) / (2 x dt)","Construction : on trace v(i+1), puis","on ajoute -v(i-1) au bout.",
-   "#Dérivées utiles",">(cte)' = 0       (a.t)' = a",">(a.t^2)' = 2a.t   (a.t^3)' = 3a.t^2",
+   "#Derivees utiles",">(cte)' = 0       (a.t)' = a",">(a.t^2)' = 2a.t   (a.t^3)' = 3a.t^2",
    "#Exemple","x = 2t^2 + 5 -> vx = 4t -> ax = 4","y = 3t + 2  -> vy = 3  -> ay = 0")},
  {"Types de mouvement",H("#Trajectoire","Rectiligne : une droite.","Curviligne / circulaire : une courbe.",
-   "#Vitesse","Uniforme : la valeur de v est constante.","Accéléré : v augmente.","Ralenti : v diminue.",
-   "#Avec l'accélération",">Accéléré : a et v dans le MÊME sens",">Ralenti : a et v de sens OPPOSÉS",">MRU : vecteur v constant, a = 0",
+   "#Vitesse","Uniforme : la valeur de v est constante.","Accelere : v augmente.","Ralenti : v diminue.",
+   "#Avec l'acceleration",">Accelere : a et v dans le MEME sens",">Ralenti : a et v de sens OPPOSES",">MRU : vecteur v constant, a = 0",
    "#MRUA (a constante)",">v = a.t + v0",">x = 1/2.a.t^2 + v0.t + x0",
-   "#Lire les courbes (exercice 3)","x(t) droite : uniforme","x(t) courbe qui monte de + en + vite :","   accéléré",
-   "x(t) courbe qui s'aplatit : ralenti","a(t) = 0 : uniforme","a(t) > 0 constante : accéléré (si v > 0)")},
- {"Les forces",H("#Un vecteur force a 4 caractéristiques","- point d'application (G)","- direction (horizontale, verticale...)",
+   "#Lire les courbes (exercice 3)","x(t) droite : uniforme","x(t) courbe qui monte de + en + vite :","   accelere",
+   "x(t) courbe qui s'aplatit : ralenti","a(t) = 0 : uniforme","a(t) > 0 constante : accelere (si v > 0)")},
+ {"Les forces",H("#Un vecteur force a 4 caracteristiques","- point d'application (G)","- direction (horizontale, verticale...)",
    "- sens (haut, bas, gauche, droite)","- norme en newtons (N) = longueur",
-   "#Le poids",">P = m x g    g = 9,81 N/kg","Vertical, vers le bas, appliqué en G.",
-   "#Réaction du support R","Perpendiculaire au support","(s'il n'y a pas de frottement).",
+   "#Le poids",">P = m x g    g = 9,81 N/kg","Vertical, vers le bas, applique en G.",
+   "#Reaction du support R","Perpendiculaire au support","(s'il n'y a pas de frottement).",
    "#Tension d'un fil T","Le long du fil, vers le point d'attache.",
-   "#Frottements f","Opposés au mouvement.",
-   "#Échelle","Longueur (cm) = valeur / échelle","Ex : 893 N avec 1 cm = 300 N -> 3 cm")},
- {"Lois de Newton",H("#1ère loi : principe d'inertie","Dans un référentiel galiléen :",">SF = 0  <=>  repos OU MRU",
+   "#Frottements f","Opposes au mouvement.",
+   "#Echelle","Longueur (cm) = valeur / echelle","Ex : 893 N avec 1 cm = 300 N -> 3 cm")},
+ {"Lois de Newton",H("#1ere loi : principe d'inertie","Dans un referentiel galileen :",">SF = 0  <=>  repos OU MRU",
    "On dit que les forces se compensent.","(Valable dans les deux sens.)",
-   "#2e loi : principe fondamental (PFD)",">SF = m x a","a a la même direction et le même sens","que la résultante SF.",
-   "Sert pour : accéléré, ralenti, virage.",
-   "#3e loi : actions réciproques",">F(A sur B) = - F(B sur A)",
-   "#Méthode d'exercice","1. Choisir le système.","2. Faire le bilan des forces.","3. Immobile/MRU ? -> SF = 0","   Sinon -> SF = m.a","4. Projeter sur x et y.")},
- {"SF nulle ou pas ?",H("#Exercice 1 corrigé","a. Train en ligne droite, v constante :",">OUI, SF = 0 (MRU)",
+   "#2e loi : principe fondamental (PFD)",">SF = m x a","a a la meme direction et le meme sens","que la resultante SF.",
+   "Sert pour : accelere, ralenti, virage.",
+   "#3e loi : actions reciproques",">F(A sur B) = - F(B sur A)",
+   "#Methode d'exercice","1. Choisir le systeme.","2. Faire le bilan des forces.","3. Immobile/MRU ? -> SF = 0","   Sinon -> SF = m.a","4. Projeter sur x et y.")},
+ {"SF nulle ou pas ?",H("#Exercice 1 corrige","a. Train en ligne droite, v constante :",">OUI, SF = 0 (MRU)",
    "b. Livre immobile sur une table :",">OUI, SF = 0 (repos)",
-   "c. Moto qui démarre :",">NON, la vitesse augmente",
+   "c. Moto qui demarre :",">NON, la vitesse augmente",
    "d. F1 dans un virage :",">NON, la direction de v change",
-   "e. Balle qui roule jusqu'à l'arrêt :",">NON, la vitesse diminue",
+   "e. Balle qui roule jusqu'a l'arret :",">NON, la vitesse diminue",
    "#Batman","Pendu immobile : T = P (T vers le haut)","Au sol immobile : R = P","Py = -P et Ry = +R  -> -P + R = 0")},
  {"Projections",H("#Projeter une force",">Fx = F x cos(a)",">Fy = F x sin(a)","a = angle avec l'axe x.",
-   "#Signes","Vers la gauche ou vers le bas : négatif.",
-   "#Plan incliné d'angle a (sans frott.)",">R = P x cos(a)",">T = P x sin(a)",">T = R x tan(a)",
+   "#Signes","Vers la gauche ou vers le bas : negatif.",
+   "#Plan incline d'angle a (sans frott.)",">R = P x cos(a)",">T = P x sin(a)",">T = R x tan(a)",
    "Batman : P = 893 N, a = 23 deg","-> R = 822 N, T = 349 N",
-   "#Graphique ou calcul ?","Le calcul est plus précis.","Le dessin dépend de la précision","du tracé et de la mesure.")},
- {"Travail",H("#Définition",">W(F) = F x AB x cos(a)   en joules J","a = angle entre F et le déplacement AB.",
-   "#Signe","0 <= a < 90   : W > 0  moteur","a = 90       : W = 0  nul","90 < a <= 180 : W < 0  résistant",
-   "#Cas à connaître",">W(R) = 0   (R perpendiculaire)",">W(f) = -f x AB",">W(P) = m.g.(zA - zB)",
-   "W(P) ne dépend pas du chemin.","Descente : moteur / montée : résistant",
-   "#Exercice 7 (voiture sur route plate)","W(P) = 0 et W(R) = 0 : nuls","W(F) = F x AB : moteur","W(f) = -f x AB : résistant")},
- {"Énergies et TEC",H("#Énergie cinétique",">Ec = 1/2 x m x v^2","m en kg, v en m/s, Ec en J.","v double -> Ec x 4.",
-   "#Énergie potentielle",">Ep = m x g x h",
-   "#Énergie mécanique",">Em = Ec + Ep","Sans frottements : Em se conserve.",
-   "#Théorème de l'énergie cinétique",">EcB - EcA = somme des W(A->B)","On additionne les travaux de TOUTES","les forces entre A et B.",
-   "#Méthode","1. Bilan des forces","2. Travail de chacune","3. Calcul de dEc","4. On isole l'inconnue")},
+   "#Graphique ou calcul ?","Le calcul est plus precis.","Le dessin depend de la precision","du trace et de la mesure.")},
+ {"Travail",H("#Definition",">W(F) = F x AB x cos(a)   en joules J","a = angle entre F et le deplacement AB.",
+   "#Signe","0 <= a < 90   : W > 0  moteur","a = 90       : W = 0  nul","90 < a <= 180 : W < 0  resistant",
+   "#Cas a connaitre",">W(R) = 0   (R perpendiculaire)",">W(f) = -f x AB",">W(P) = m.g.(zA - zB)",
+   "W(P) ne depend pas du chemin.","Descente : moteur / montee : resistant",
+   "#Exercice 7 (voiture sur route plate)","W(P) = 0 et W(R) = 0 : nuls","W(F) = F x AB : moteur","W(f) = -f x AB : resistant")},
+ {"Energies et TEC",H("#Energie cinetique",">Ec = 1/2 x m x v^2","m en kg, v en m/s, Ec en J.","v double -> Ec x 4.",
+   "#Energie potentielle",">Ep = m x g x h",
+   "#Energie mecanique",">Em = Ec + Ep","Sans frottements : Em se conserve.",
+   "#Theoreme de l'energie cinetique",">EcB - EcA = somme des W(A->B)","On additionne les travaux de TOUTES","les forces entre A et B.",
+   "#Methode","1. Bilan des forces","2. Travail de chacune","3. Calcul de dEc","4. On isole l'inconnue")},
  {"Puissance",H("#Puissance moyenne",">P = W / dt = E / dt","P en watts (W), W en J, dt en s.",
    ">P = F x v  (force dans le sens de v)",
    "#Conversions",">1 ch = 735 W",">1 kWh = 3,6e6 J",
-   "#Pièges d'unités","km/h -> m/s : divise par 3,6","t -> kg : x 1000    g -> kg : / 1000",
+   "#Pieges d'unites","km/h -> m/s : divise par 3,6","t -> kg : x 1000    g -> kg : / 1000",
    "ms -> s : / 1000    cm -> m : / 100","MJ = 1e6 J   kJ = 1000 J",
-   "#Calculatrice","Toujours en mode DEGRÉS pour cos/sin.")},
+   "#Calculatrice","Toujours en mode DEGRES pour cos/sin.")},
 };
 
 static void cours(void){
@@ -614,7 +615,7 @@ static void cours(void){
   for(;;){
     s=menu("Cours - fiches",items,0,0,n,s,"OK: lire la fiche   BACK: retour");if(s<0)return;
     for(;;){
-      int r=page(COURS[s].t,COURS[s].l,"v ^ : défiler  <- -> : fiche  BACK");
+      int r=page(COURS[s].t,COURS[s].l,"v ^ : defiler  <- -> : fiche  BACK");
       if(r==0)break;
       if(r==1||r==2)s=(s+1)%n;
       if(r==-1||r==3)s=(s+n-1)%n;
@@ -625,45 +626,45 @@ static void cours(void){
 /* ================= QCM ================= */
 typedef struct{const char *q;const char *r[3];int ok;const char *why;}Q;
 static const Q QS[]={
- {"Livre immobile sur une table : SF ?",{"Nulle","Vers le bas","Vers le haut"},0,"Immobile : 1ère loi, les forces se compensent (P = R)."},
- {"F1 dans un virage à vitesse constante :",{"SF nulle","SF non nulle","a = 0"},1,"La direction de v change : il y a une accélération, donc SF non nulle."},
- {"Le principe fondamental s'écrit :",{"SF = m.a","SF = m.v","SF = a / m"},0,"2e loi de Newton : somme des forces = masse x accélération."},
- {"Unité du travail :",{"Watt (W)","Joule (J)","Newton (N)"},1,"Un travail est une énergie : il s'exprime en joules."},
- {"Unité de la puissance :",{"Joule","Watt","N.s"},1,"P = W / dt : des joules par seconde = des watts."},
- {"Travail d'une force perpendiculaire :",{"Positif","Nul","Négatif"},1,"cos(90) = 0 donc W = 0. Ex : la réaction R."},
- {"Travail des frottements :",{"Moteur","Nul","Résistant"},2,"f est opposée au mouvement : W(f) = -f x AB < 0."},
- {"Travail du poids quand on monte :",{"Moteur","Résistant","Nul"},1,"zA < zB donc W(P) = m.g.(zA - zB) < 0."},
- {"Énergie cinétique :",{"m.g.h","1/2.m.v^2","m.v"},1,"Ec = 1/2 m v^2 ; m.g.h est l'énergie potentielle."},
- {"Si v double, Ec est multipliée par :",{"2","4","1/2"},1,"v est au carré : 2^2 = 4."},
- {"Théorème de l'énergie cinétique :",{"dEc = somme des W","dEc = somme des F","dEc = P x dt"},0,"EcB - EcA = somme des travaux de toutes les forces."},
- {"Mouvement ralenti : a et v sont",{"De même sens","De sens opposés","Perpendiculaires"},1,"Si a est opposée à v, la vitesse diminue."},
- {"Accélération constante :",{"MRU","MRUA","Circulaire"},1,"MRUA = mouvement rectiligne uniformément accéléré."},
- {"x(t) = 3t + 2, le mouvement est",{"Uniforme","Accéléré","Ralenti"},0,"v = dx/dt = 3 : constante, donc uniforme."},
- {"Le vecteur vitesse est",{"Perpendiculaire","Tangent","Vers le centre"},1,"Il est tangent à la trajectoire, dans le sens du mouvement."},
- {"L'accélération est",{"dx/dt","dv/dt","v / x"},1,"a est la dérivée de la vitesse par rapport au temps."},
- {"Vitesse en chronophotographie :",{"GiG(i+1) / dt","G(i-1)G(i+1)/2dt","Gi / dt"},1,"Distance entre le point d'avant et celui d'après, sur 2 dt."},
+ {"Livre immobile sur une table : SF ?",{"Nulle","Vers le bas","Vers le haut"},0,"Immobile : 1ere loi, les forces se compensent (P = R)."},
+ {"F1 dans un virage a vitesse constante :",{"SF nulle","SF non nulle","a = 0"},1,"La direction de v change : il y a une acceleration, donc SF non nulle."},
+ {"Le principe fondamental s'ecrit :",{"SF = m.a","SF = m.v","SF = a / m"},0,"2e loi de Newton : somme des forces = masse x acceleration."},
+ {"Unite du travail :",{"Watt (W)","Joule (J)","Newton (N)"},1,"Un travail est une energie : il s'exprime en joules."},
+ {"Unite de la puissance :",{"Joule","Watt","N.s"},1,"P = W / dt : des joules par seconde = des watts."},
+ {"Travail d'une force perpendiculaire :",{"Positif","Nul","Negatif"},1,"cos(90) = 0 donc W = 0. Ex : la reaction R."},
+ {"Travail des frottements :",{"Moteur","Nul","Resistant"},2,"f est opposee au mouvement : W(f) = -f x AB < 0."},
+ {"Travail du poids quand on monte :",{"Moteur","Resistant","Nul"},1,"zA < zB donc W(P) = m.g.(zA - zB) < 0."},
+ {"Energie cinetique :",{"m.g.h","1/2.m.v^2","m.v"},1,"Ec = 1/2 m v^2 ; m.g.h est l'energie potentielle."},
+ {"Si v double, Ec est multipliee par :",{"2","4","1/2"},1,"v est au carre : 2^2 = 4."},
+ {"Theoreme de l'energie cinetique :",{"dEc = somme des W","dEc = somme des F","dEc = P x dt"},0,"EcB - EcA = somme des travaux de toutes les forces."},
+ {"Mouvement ralenti : a et v sont",{"De meme sens","De sens opposes","Perpendiculaires"},1,"Si a est opposee a v, la vitesse diminue."},
+ {"Acceleration constante :",{"MRU","MRUA","Circulaire"},1,"MRUA = mouvement rectiligne uniformement accelere."},
+ {"x(t) = 3t + 2, le mouvement est",{"Uniforme","Accelere","Ralenti"},0,"v = dx/dt = 3 : constante, donc uniforme."},
+ {"Le vecteur vitesse est",{"Perpendiculaire","Tangent","Vers le centre"},1,"Il est tangent a la trajectoire, dans le sens du mouvement."},
+ {"L'acceleration est",{"dx/dt","dv/dt","v / x"},1,"a est la derivee de la vitesse par rapport au temps."},
+ {"Vitesse en chronophotographie :",{"GiG(i+1) / dt","G(i-1)G(i+1)/2dt","Gi / dt"},1,"Distance entre le point d'avant et celui d'apres, sur 2 dt."},
  {"90 km/h =",{"25 m/s","324 m/s","90 m/s"},0,"90 / 3,6 = 25 m/s."},
  {"Poids d'une masse de 80 kg :",{"785 N","80 N","8,15 N"},0,"P = 80 x 9,81 = 785 N."},
- {"Réaction R sans frottement :",{"Verticale","Perpendic. au sol","Parallèle au sol"},1,"Sans frottement, R est perpendiculaire à la surface."},
- {"Repos ou MRU est équivalent à",{"SF = 0","SF = m.g","a non nulle"},0,"C'est le principe d'inertie (1ère loi de Newton)."},
- {"Puissance moyenne :",{"P = W x dt","P = W / dt","P = dt / W"},1,"La puissance est une énergie par unité de temps."},
- {"1 cheval-vapeur (ch) =",{"735 W","1000 W","100 W"},0,"Donnée du cours : 1 ch = 735 W."},
- {"Le travail du poids dépend",{"Du chemin","De zA - zB","De la vitesse"},1,"W(P) = m.g.(zA - zB) : seule la hauteur compte."},
+ {"Reaction R sans frottement :",{"Verticale","Perpendic. au sol","Parallele au sol"},1,"Sans frottement, R est perpendiculaire a la surface."},
+ {"Repos ou MRU est equivalent a",{"SF = 0","SF = m.g","a non nulle"},0,"C'est le principe d'inertie (1ere loi de Newton)."},
+ {"Puissance moyenne :",{"P = W x dt","P = W / dt","P = dt / W"},1,"La puissance est une energie par unite de temps."},
+ {"1 cheval-vapeur (ch) =",{"735 W","1000 W","100 W"},0,"Donnee du cours : 1 ch = 735 W."},
+ {"Le travail du poids depend",{"Du chemin","De zA - zB","De la vitesse"},1,"W(P) = m.g.(zA - zB) : seule la hauteur compte."},
  {"x = 2t^2 + 5 donne vx =",{"4t","2t","4t + 5"},0,"(2t^2)' = 4t et (5)' = 0."},
- {"a et SF ont",{"Même direction et sens","Sens opposés","Aucun lien"},0,"SF = m.a : ce sont des vecteurs colinéaires de même sens."},
- {"Plan incliné d'angle a : R =",{"P.cos(a)","P.sin(a)","P.tan(a)"},0,"R est la composante de P perpendiculaire à la pente."},
- {"cos(180) vaut",{"0","1","-1"},2,"Une force opposée au mouvement a un travail négatif."},
- {"Ep =",{"m.g.h","1/2.m.v^2","m.a"},0,"Énergie potentielle de pesanteur."},
- {"Sans frottements, Em est",{"Conservée","Nulle","Croissante"},0,"Em = Ec + Ep reste constante."},
+ {"a et SF ont",{"Meme direction et sens","Sens opposes","Aucun lien"},0,"SF = m.a : ce sont des vecteurs colineaires de meme sens."},
+ {"Plan incline d'angle a : R =",{"P.cos(a)","P.sin(a)","P.tan(a)"},0,"R est la composante de P perpendiculaire a la pente."},
+ {"cos(180) vaut",{"0","1","-1"},2,"Une force opposee au mouvement a un travail negatif."},
+ {"Ep =",{"m.g.h","1/2.m.v^2","m.a"},0,"Energie potentielle de pesanteur."},
+ {"Sans frottements, Em est",{"Conservee","Nulle","Croissante"},0,"Em = Ec + Ep reste constante."},
  {"300 tonnes en kg :",{"3 000 kg","300 000 kg","30 000 kg"},1,"1 t = 1000 kg donc 300 x 1000."},
- {"Le vecteur a dans un virage pointe",{"Vers l'extérieur","Vers l'intérieur","Vers l'arrière"},1,"Il pointe vers l'intérieur de la courbe."},
+ {"Le vecteur a dans un virage pointe",{"Vers l'exterieur","Vers l'interieur","Vers l'arriere"},1,"Il pointe vers l'interieur de la courbe."},
 };
 static void qcm(void){
   int n=sizeof(QS)/sizeof(QS[0]),score=0,N=10;
   int used[64]={0};
   for(int k=0;k<N;k++){
     int i;do{i=eadk_random()%n;}while(used[i]);used[i]=1;
-    char t[32],*p=cat(t,"QCM  ");p=num(p,k+1);p=cat(p,"/10   score ");num(p,score);
+    char t[32],*p=cat(t,"QCM  ");p=inum(p,k+1);p=cat(p,"/10   score ");inum(p,score);
     int a=-1;
     for(int st=0;st<2;st++){
       header(t);
@@ -678,7 +679,7 @@ static void qcm(void){
         txt(QS[i].r[j],46,y+6,glyphs(QS[i].r[j])<=26,fg,bg);
       }
       if(st==0){
-        footer("Réponds avec 1, 2 ou 3      BACK: quitter");
+        footer("Reponds avec 1, 2 ou 3      BACK: quitter");
         do{a=getkey();if(a==K_BACK)return;}while(a<1||a>3);
         a-=1;if(a==QS[i].ok)score++;
       }else{
@@ -691,30 +692,30 @@ static void qcm(void){
       }
     }
   }
-  header("QCM terminé");
-  char s[30],*p=cat(s,"Score : ");p=num(p,score);cat(p," / 10");
+  header("QCM termine");
+  char s[30],*p=cat(s,"Score : ");p=inum(p,score);cat(p," / 10");
   rect(40,70,240,50,score>=5?C_RESBG:C_BADBG);
   txt(s,95,86,true,score>=5?C_RES:C_BAD,score>=5?C_RESBG:C_BADBG);
-  wrap(score>=8?"Bravo, c'est solide ! Tu es prêt.":(score>=5?"Pas mal ! Revois les fiches où tu t'es trompé.":"Relis les fiches de cours puis recommence."),40,140,34,C_INK,C_BG);
+  wrap(score>=8?"Bravo, c'est solide ! Tu es pret.":(score>=5?"Pas mal ! Revois les fiches ou tu t'es trompe.":"Relis les fiches de cours puis recommence."),40,140,34,C_INK,C_BG);
   footer("OK : retour au menu");
   getkey();
 }
 
 /* ================= aide ================= */
 static void aide(void){
-  page("Mode d'emploi",H("#Se déplacer","Flèches haut/bas : choisir","OK ou EXE : ouvrir","BACK : revenir en arrière",
+  page("Mode d'emploi",H("#Se deplacer","Fleches haut/bas : choisir","OK ou EXE : ouvrir","BACK : revenir en arriere",
     "#Dans un calcul","Tape un nombre directement : il","remplace la valeur du champ en bleu.",
-    "OK ou flèche bas : champ suivant","<x (effacer) : supprime un chiffre","(-) : met un signe moins",
+    "OK ou fleche bas : champ suivant","<x (effacer) : supprime un chiffre","(-) : met un signe moins",
     "x10^x : puissance de 10 (ex : 1450e6)",
-    ">Flèche droite : EXPLICATION du calcul",
-    "#Résultat","Le résultat s'affiche en vert, en","direct, avec le calcul détaillé.",
-    "Les valeurs de départ sont celles de","tes exercices : un exemple tout prêt.",
-    "#Cours et QCM","Les fiches résument tout le chapitre.","Le QCM tire 10 questions au hasard","et explique chaque réponse."),"BACK : retour");
+    ">Fleche droite : EXPLICATION du calcul",
+    "#Resultat","Le resultat s'affiche en vert, en","direct, avec le calcul detaille.",
+    "Les valeurs de depart sont celles de","tes exercices : un exemple tout pret.",
+    "#Cours et QCM","Les fiches resument tout le chapitre.","Le QCM tire 10 questions au hasard","et explique chaque reponse."),"BACK : retour");
 }
 
 int main(int argc,char *argv[]){
-  static const char *const M[]={"Mouvement","Forces et Newton","Travail et énergie","Puissance + exos","Cours (fiches)","QCM d'entraînement","Mode d'emploi"};
-  static const char *const S[]={"vitesse, accélération, éq. horaires","poids, PFD, plan incliné, vecteurs","W, Ec, Ep, théorème de l'énergie cin.","P = W/dt, conversions, grue, dragster","10 fiches claires du chapitre 6 et 7","10 questions + correction expliquée","comment utiliser l'appli"};
+  static const char *const M[]={"Mouvement","Forces et Newton","Travail et energie","Puissance + exos","Cours (fiches)","QCM d'entrainement","Mode d'emploi"};
+  static const char *const S[]={"vitesse, acceleration, eq. horaires","poids, PFD, plan incline, vecteurs","W, Ec, Ep, theoreme de l'energie cin.","P = W/dt, conversions, grue, dragster","10 fiches claires du chapitre 6 et 7","10 questions + correction expliquee","comment utiliser l'appli"};
   static const uint16_t CO[]={C_SEL,C_PURP,C_RES,C_ACC,C_TEAL,C_BAD,C_GREY};
   int s=0;
   for(;;){
@@ -722,7 +723,7 @@ int main(int argc,char *argv[]){
     if(s<0)return 0;
     if(s==0)calcmenu("Mouvement",CINE,sizeof(CINE)/sizeof(CINE[0]));
     if(s==1)calcmenu("Forces et Newton",FORC,sizeof(FORC)/sizeof(FORC[0]));
-    if(s==2)calcmenu("Travail et énergie",ENER,sizeof(ENER)/sizeof(ENER[0]));
+    if(s==2)calcmenu("Travail et energie",ENER,sizeof(ENER)/sizeof(ENER[0]));
     if(s==3)calcmenu("Puissance + exos",PUIS,sizeof(PUIS)/sizeof(PUIS[0]));
     if(s==4)cours();
     if(s==5)qcm();
