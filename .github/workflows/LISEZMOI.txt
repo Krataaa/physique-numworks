@@ -1,0 +1,53 @@
+APPLI NUMWORKS "PHYSIQUE" (chap 6 et 7)
+=======================================
+
+Contenu
+-------
+- src/main.c      le code de l'appli (calculs, cours, QCM)
+- src/icon.png    l'icone
+- Makefile        la recette de compilation
+- .github/workflows/build.yml  compile l'appli tout seul sur GitHub
+
+Methode A : compiler avec GitHub (rien a installer)
+--------------------------------------------------
+1. Cree un compte gratuit sur https://github.com
+2. En haut a droite : "+" > "New repository"
+   Nom : physique-numworks   (Public ou Private, peu importe) > "Create repository"
+3. Clique sur "uploading an existing file", glisse le CONTENU du dossier
+   (Makefile, LICENSE, le dossier src...) puis "Commit changes".
+4. Le dossier .github est cache et ne s'envoie souvent pas. Donc :
+   "Add file" > "Create new file", nom du fichier :
+       .github/workflows/build.yml
+   colle dedans le contenu du fichier build.yml, puis "Commit changes".
+5. Onglet "Actions" : la compilation demarre (environ 2 minutes).
+   Quand le rond devient vert, clique dessus, en bas section "Artifacts" :
+   telecharge "physique-nwa" (un .zip qui contient app.nwa).
+6. Installe app.nwa sur la calculatrice (voir plus bas).
+
+Methode B : compiler sur ton ordi (Linux, macOS ou Windows avec WSL)
+---------------------------------------------------------------------
+1. Installe Node.js (https://nodejs.org) et le compilateur ARM :
+   - Ubuntu/WSL : sudo apt install gcc-arm-none-eabi libnewlib-arm-none-eabi nodejs npm make
+   - macOS      : brew install --cask gcc-arm-embedded  puis  brew install node
+2. Dans le dossier de l'appli :   make
+3. Le fichier est cree dans  output/app.nwa
+
+Installer sur la NumWorks
+-------------------------
+1. Branche la calculatrice en USB, allumee.
+2. Ouvre Chrome ou Edge (pas Firefox/Safari) sur
+   https://my.numworks.com/apps
+3. Choisis le fichier app.nwa et clique sur installer.
+   (Attention : l'installation peut effacer les autres applis
+    externes. Ajoute aussi le .nwa des primitives dans la meme
+    installation si tu veux garder les deux.)
+
+Utilisation
+-----------
+- Fleches haut/bas + OK : choisir.  BACK : retour.
+- Dans un calcul : tape directement les chiffres dans le champ
+  selectionne, EXE ou fleche bas pour passer au champ suivant.
+  Le resultat se met a jour en direct en dessous.
+  Touche (-) : signe moins.  Touche x10^x : puissance de 10.
+- Les valeurs par defaut sont celles de tes exercices
+  (Batman, chariot, grue, dragster...), pour voir un exemple.
